@@ -1,0 +1,122 @@
+{% extends 'PV/base.html' %}
+{% load static %}
+
+{% block title %}Главное окно — ИС «Мастер пол»{% endblock %}
+
+{% block content %}
+<div class="dashboard">
+    <!-- Шапка -->
+    <header class="dashboard-header">
+        <div class="logo-block">
+            <!-- Если картинка лежит в static/img/logo.png -->
+            <img src="{% static 'img/logo.png' %}" alt="Логотип" class="logo">
+            <span class="brand">ИС «Мастер пол»</span>
+        </div>
+        <nav class="main-menu">
+            <a href="#">Партнёры</a>
+            <a href="#">Продукция</a>
+            <a href="#">Склад</a>
+            <a href="#">Производство</a>
+            <a href="#">Сотрудники</a>
+            <a href="#">Заявки</a>
+        </nav>
+    </header>
+
+    <!-- Приветствие -->
+    <section class="welcome">
+        <h2>Добро пожаловать, {{ user_fio }}!</h2>
+        <p>Выберите раздел в меню для начала работы.</p>
+    </section>
+
+    <!-- Статистика -->
+    <section class="stats">
+        <h3>Быстрая статистика</h3>
+        <div class="stats-grid">
+            <div class="stat-card stat-blue">
+                <span class="stat-value">{{ aktivnye_zayavki }}</span>
+                <span class="stat-label">Активных заявок</span>
+            </div>
+            <div class="stat-card stat-red">
+                <span class="stat-value">{{ materialy_nizhe_normy }}</span>
+                <span class="stat-label">Материалов ниже нормы</span>
+            </div>
+            <div class="stat-card stat-green">
+                <span class="stat-value">{{ sotrudnikov_v_cehu }}</span>
+                <span class="stat-label">Сотрудников в цеху</span>
+            </div>
+            <div class="stat-card stat-gray">
+                <span class="stat-value">{{ partnerov_v_baze }}</span>
+                <span class="stat-label">Партнёров в базе</span>
+            </div>
+        </div>
+    </section>
+
+    <!-- Колонки -->
+    <div class="dashboard-columns">
+        <!-- Заявки -->
+        <section class="panel">
+            <h3>Последние заявки</h3>
+            {% if poslednie_zayavki %}
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th>№</th><th>Дата</th><th>Партнёр</th><th>Сумма, ₽</th><th>Статус</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for z in poslednie_zayavki %}
+                    <tr>
+                        <td>{{ z.kod_zayavki }}</td>
+                        <td>{{ z.data_zayavki|date:"d.m.Y" }}</td>
+                        <td>{{ z.kod_partnera.naimenovanie }}</td>
+                        <td>{{ z.itogovaya_summa|floatformat:2 }}</td>
+                        <td>
+                            <span class="status-badge status-{{ z.kod_statusa.kod_statusa }}">
+                                {{ z.kod_statusa.naimenovanie_statusa }}
+                            </span>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+            {% else %}
+            <p class="empty">Заявок пока нет.</p>
+            {% endif %}
+        </section>
+
+        <!-- Материалы -->
+        <section class="panel">
+            <h3>Материалы ниже нормы</h3>
+            {% if materialy_vnimanie %}
+            <table class="data-table">
+                <thead>
+                    <tr><th>Наименование</th><th>Остаток</th><th>Мин.</th></tr>
+                </thead>
+                <tbody>
+                    {% for m in materialy_vnimanie %}
+                    <tr>
+                        <td>{{ m.naimenovanie }}</td>
+                        <td class="text-red">{{ m.tekushiy_ostatok|floatformat:0 }} {{ m.kod_edinicy.naimenovanie_edinicy }}</td>
+                        <td>{{ m.minimalniy_ostatok|floatformat:0 }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+            {% else %}
+            <p class="empty">Все материалы в норме.</p>
+            {% endif %}
+        </section>
+    </div>
+
+    <footer class="status-bar" style="display: flex; justify-content: space-between; align-items: center;">
+    <span>Статус: Онлайн | {% now "d.m.Y H:i" %}</span>
+    <span style="display: flex; align-items: center; gap: 15px;">
+        Пользователь: {{ user_fio }}
+        <form action="{% url 'logout' %}" method="post" style="margin: 0;">
+            {% csrf_token %}
+            <button type="submit" style="background: none; border: none; color: #e74c3c; cursor: pointer; text-decoration: underline; font-size: 12px; padding: 0;">Выйти</button>
+        </form>
+    </span>
+</footer>
+</div>
+{% endblock %}
